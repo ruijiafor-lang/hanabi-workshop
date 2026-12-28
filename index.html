@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<!--
+  用途：《花火职人：传统礼花弹手作室》主页面结构（竖屏优先 9:16 匠人工坊布局）。
+  设计约束：摒弃卡通塑料感 UI，采用暗桧木、青石板、黄铜铭牌与和纸手帖视觉；所有核心操作均支持单指点选与滑动。
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>花火职人 · 2027 跨年五寸割物玉手作室</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="studio-shell">
+    <!-- 顶部匠人铭牌栏 -->
+    <header class="topbar">
+      <div class="brand-group">
+        <span class="seal-stamp">花火</span>
+        <div>
+          <h1 class="brand-title">花火职人 · 割物玉手作室</h1>
+          <p class="brand-sub" id="stageSubtitle">工序壹 · 玉込め（五寸牛皮纸壳同心排星）</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="ghost-btn" id="presetToggleBtn" aria-label="打开名匠配方手帖">名方</button>
+        <button type="button" class="ghost-btn" id="soundToggleBtn" aria-label="切换器物原声">原声</button>
+      </div>
+    </header>
+
+    <!-- 核心高分比 Canvas 舞台（工作台剖面 / 合玉封条 / 寒江零点试放） -->
+    <section class="canvas-stage-wrap" id="stageWrap">
+      <canvas id="studioCanvas"></canvas>
+
+      <!-- 浮动物理指标微标（显示声速延迟、装填星数或高度） -->
+      <div class="telemetry-pill" id="telemetryPill">
+        <span id="telemetryLeft">五寸玉 · ⌀150mm</span>
+        <span class="telemetry-dot">·</span>
+        <span id="telemetryRight">已嵌星珠 0 / 48</span>
+      </div>
+
+      <!-- 声光延迟提示横幅（仅在夜空开花与声波抵达时浮现） -->
+      <div class="acoustic-toast" id="acousticToast" hidden></div>
+
+      <!-- 名匠经典配方抽屉 -->
+      <aside class="preset-sheet" id="presetSheet" hidden>
+        <div class="sheet-head">
+          <span>传统名匠花火谱（一键排入纸壳，可继续微调）</span>
+          <button type="button" class="close-link" id="closePresetBtn">收起</button>
+        </div>
+        <div class="preset-grid" id="presetGrid"></div>
+      </aside>
+    </section>
+
+    <!-- 底部单指操控台（按工序自动切换面板） -->
+    <footer class="control-dock">
+      <!-- 工序壹：矿物星珠皿与割物几何控制 -->
+      <div class="dock-panel" id="craftDock">
+        <div class="craft-toolbar">
+          <div class="pattern-tabs" id="patternTabs" role="tablist" aria-label="割物开花构型"></div>
+          <label class="coat-switch" title="开启后外环星珠包裹双层矿物，升空后由内色渐变为外色">
+            <input type="checkbox" id="coatShiftToggle" checked />
+            <span>掛け星·双色变色</span>
+          </label>
+        </div>
+
+        <!-- 快捷圈层填入与清空（除直接在纸壳上单指划圈排星外，也可点圈层一键排满） -->
+        <div class="ring-quick-bar">
+          <span class="ring-hint">在纸壳槽内<strong>滑动排星</strong>，或点圈层整圈排入：</span>
+          <div class="ring-btn-group">
+            <button type="button" class="mini-chip" data-fill-ring="outer">外环·親星</button>
+            <button type="button" class="mini-chip" data-fill-ring="middle">中环·中星</button>
+            <button type="button" class="mini-chip" data-fill-ring="inner">内芯·芯星</button>
+            <button type="button" class="mini-chip subtle" id="clearShellBtn">清空</button>
+          </div>
+        </div>
+
+        <!-- 6 皿矿物焰色星珠托盘 -->
+        <div class="mineral-tray" id="mineralTray" role="radiogroup" aria-label="金属盐星珠皿"></div>
+
+        <div class="primary-bar">
+          <input
+            type="text"
+            id="shellTitleInput"
+            class="washi-input"
+            maxlength="12"
+            placeholder="题写玉名札（如：零点初绽）"
+            value="二零二七 · 初绽"
+            aria-label="礼花弹铭牌名称"
+          />
+          <button type="button" class="brass-cta" id="toSealStageBtn">
+            撒籾殻 · 合玉封壳
+          </button>
+        </div>
+      </div>
+
+      <!-- 工序贰：合玉缠绕牛皮纸封条 -->
+      <div class="dock-panel" id="sealDock" hidden>
+        <p class="dock-guide">
+          单指在礼花弹接缝处<strong>左右滑动缠紧湿牛皮纸条</strong>（密封越紧，割药腔压越匀，开花越正圆），也可直接点下方完成封装。
+        </p>
+        <div class="primary-bar">
+          <button type="button" class="secondary-cta" id="backToCraftBtn">返回改星</button>
+          <button type="button" class="brass-cta" id="quickFinishSealBtn">完成紙貼り · 赴寒江炮台</button>
+        </div>
+      </div>
+
+      <!-- 工序叁 & 肆：寒江跨年装填、点火与夜空鉴赏 -->
+      <div class="dock-panel" id="launchDock" hidden>
+        <p class="dock-guide" id="launchGuideText">
+          单指将五寸玉<strong>向下滑入铸铁打上筒</strong>，或点击右侧按钮装填点火。
+        </p>
+        <div class="primary-bar">
+          <button type="button" class="secondary-cta" id="newShellBtn">回工坊改星</button>
+          <button type="button" class="ghost-gold-cta" id="keepsakeBtn" hidden>花火手帖</button>
+          <button type="button" class="brass-cta" id="launchActionBtn">装筒 · 点燃速火线</button>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- 2027 元旦花火职人手帖纪念卡弹窗（含剖面蓝图 + 夜空绽放合影 + 一键导出 PNG） -->
+  <div class="modal-backdrop" id="keepsakeModal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <span>二零二七元旦 · 花火职人手帖</span>
+        <button type="button" class="close-link" id="closeModalBtn">关闭</button>
+      </div>
+      <div class="keepsake-preview-box">
+        <canvas id="keepsakeCanvas" width="720" height="1040"></canvas>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="secondary-cta" id="closeModalBtn2">继续试放</button>
+        <button type="button" class="brass-cta" id="downloadKeepsakeBtn">保存高清花火手帖 PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
