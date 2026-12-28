@@ -494,19 +494,18 @@ function detonateShellAt(bx, by, manualPerfect = false) {
       });
     }
   } else {
-    // 球壳 3D 投射：保留用户在 2D 剖面排布的极角 θ，并搭配多层球面纬度角 φ 形成饱满立体割物球
-    const tiltX = 0.52; // 土星环 3D 俯仰倾角
-    const tiltZ = -0.26;
+    // 球壳 3D 投射：将玩家在 2D 纸壳剖面的极角 θ 直接对应正对江岸视角的圆周角，搭配前后景深角 ψ 形成饱满 360° 立体球冠
+    const tiltX = 1.12; // 土星环 3D 俯仰倾角
+    const tiltZ = -0.28;
 
     for (const ring of RINGS) {
       const ringSlots = state.slots[ring.key];
-      // 外环铺 3 层球面纬度、中环铺 2 层（土星模式则收束为单层赤道环）、内芯铺 2 层
-      const elevationLayers =
+      const depthLayers =
         isSaturn && ring.key === 'middle'
           ? [0]
           : ring.key === 'outer'
-          ? [-0.62, 0, 0.62]
-          : [-0.46, 0.46];
+          ? [-0.72, 0, 0.72]
+          : [-0.48, 0.48];
 
       ringSlots.forEach((slot, idx) => {
         if (!slot) return;
@@ -514,17 +513,17 @@ function detonateShellAt(bx, by, manualPerfect = false) {
         const coatMineral = slot.coatId ? MINERAL_MAP[slot.coatId] : null;
         const thetaBase = (idx / ring.slotCount) * Math.PI * 2;
 
-        elevationLayers.forEach((phi, layerIdx) => {
+        depthLayers.forEach((psi, layerIdx) => {
           const theta = thetaBase + (layerIdx % 2 === 1 ? Math.PI / ring.slotCount : 0);
-          let dx3 = Math.cos(phi) * Math.cos(theta);
-          let dy3 = Math.sin(phi);
-          let dz3 = Math.cos(phi) * Math.sin(theta);
+          let dx3 = Math.cos(psi) * Math.cos(theta);
+          let dy3 = Math.cos(psi) * Math.sin(theta);
+          let dz3 = Math.sin(psi);
 
           if (isSaturn && ring.key === 'middle') {
-            // 赤道环位于 XZ 平面，绕 X 与 Z 轴做 3D 旋转呈现真实透视椭圆环
-            const rx = Math.cos(theta) * 1.18;
+            // 赤道环位于 XZ 平面，绕 X 与 Z 轴做 3D 旋转呈现真实透视椭圆星环
+            const rx = Math.cos(theta) * 1.24;
             const ry = 0;
-            const rz = Math.sin(theta) * 1.18;
+            const rz = Math.sin(theta) * 1.24;
             const y1 = ry * Math.cos(tiltX) - rz * Math.sin(tiltX);
             const z1 = ry * Math.sin(tiltX) + rz * Math.cos(tiltX);
             dx3 = rx * Math.cos(tiltZ) - y1 * Math.sin(tiltZ);
@@ -734,7 +733,7 @@ function updatePhysics(dt) {
       n.stars.splice(i, 1);
       continue;
     }
-    if (st.age > 0.58 && st.age < 0.85) peakReady = true;
+    if (st.age > 0.92 && st.age < 1.25) peakReady = true;
 
     st.trail.unshift({ x: st.x, y: st.y });
     if (st.trail.length > st.maxTrail) st.trail.pop();
